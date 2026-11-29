@@ -17,6 +17,7 @@ press **M**) to mute. Add `?debug` to the URL to see hitboxes.
 
 The on-screen buttons work on touch devices; the Android app is the same page in a WebView.
 
+These are the default keys. Open the pause/settings menu (Esc or P) to rebind any of them; your choices are saved on the device.
 
 ## Bestiary
 

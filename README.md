@@ -24,7 +24,7 @@ Keyboard, touch buttons and the Android app all play the same game. The full gui
 - **Bestiary:** mosquitos, bats that shriek, owls, moles, beetles, centipedes, pill bugs and cranes, each with its own trick.
 - **Tongue tricks:** grapple to vines, pull a log across a pit as a bridge, burn briars with a pepper, glide with a dragonfly, light dark areas with a glow bug, and chain kills into combos.
 - **Secrets:** golden flies hide in every level; find them all for stars on the level-select screen.
-- **Settings:** music and effects volume, mute, on-screen buttons and a low-power graphics mode (it also switches on by itself on slow devices). Progress and best scores are saved on the device.
+- **Settings:** music and effects volume, mute, on-screen buttons, **rebindable keyboard controls** and a low-power graphics mode (it also switches on by itself on slow devices). Progress and best scores are saved on the device.
 
 ## Repository layout
 

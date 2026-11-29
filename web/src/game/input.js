@@ -1,20 +1,15 @@
 // Maps keyboard events to the abstract input the game consumes.
-const KEY_TO_ACTION = {
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ' ': 'eat',
-  f: 'jump',
-}
+// Bindings come from the player's settings (see keybindings.js) and can change at any time.
+import { settings } from './settings.js'
+import { actionForCode } from './keybindings.js'
 
 export function createInput() {
   return { left: false, right: false, up: false, down: false, jump: false, eat: false }
 }
 
 // Attach listeners; returns a cleanup function. Mutates `input` in place.
-export function attachKeyboard(input, target = window) {
-  const actionFor = (e) => KEY_TO_ACTION[e.key] ?? KEY_TO_ACTION[e.key.toLowerCase()]
+export function attachKeyboard(input, target = window, getKeys = () => settings.values.keys) {
+  const actionFor = (e) => actionForCode(getKeys(), e.code)
   const down = (e) => {
     const a = actionFor(e)
     if (!a) return
