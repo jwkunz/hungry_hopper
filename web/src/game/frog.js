@@ -9,17 +9,23 @@ import crosshairsSheet from '../assets/sprites/frog/crosshairs.png'
 // Tongue frames played during one eat: out to the max, then back in.
 const TONGUE_SEQUENCE = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0]
 
+// The frog sheet (1024x2048) holds each pose facing right (left column) and left (right column).
+// BODY_K scales it up to the size of the original artwork, so the hitbox, tongue and hop feel are unchanged.
+const BODY_K = 2.7
+// Where the tongue leaves the head, as fractions of the 'eat' pose (right-facing; mirrored when facing left).
+const MOUTH = { fx: 0.86, fy: 0.46 }
+
 const BODY_MASKS = new Map([
-  ['rest right', new SpriteMask(0, 0, FROG_REST_SIZE.w, FROG_REST_SIZE.h)],
-  ['rest left', new SpriteMask(1510, 0, 865, 475)],
-  ['jump up right', new SpriteMask(120, 745, 1050, 660)],
-  ['jump up left', new SpriteMask(1185, 745, 1050, 660)],
-  ['jump down right', new SpriteMask(70, 1410, 1095, 590)],
-  ['jump down left', new SpriteMask(1185, 1410, 1095, 590)],
-  ['smash right', new SpriteMask(5, 2180, 1180, 346)],
-  ['smash left', new SpriteMask(1200, 2180, 1180, 346)],
-  ['eat right', new SpriteMask(0, 2645, 890, 465)],
-  ['eat left', new SpriteMask(1495, 2645, 890, 465)],
+  ['rest right', new SpriteMask(105, 428, 293, 199)],
+  ['rest left', new SpriteMask(626, 428, 293, 199)],
+  ['jump up right', new SpriteMask(9, 743, 469, 287)],
+  ['jump up left', new SpriteMask(546, 743, 469, 287)],
+  ['jump down right', new SpriteMask(8, 1101, 491, 244)],
+  ['jump down left', new SpriteMask(525, 1101, 491, 244)],
+  ['smash right', new SpriteMask(5, 1434, 485, 221)],
+  ['smash left', new SpriteMask(534, 1434, 485, 221)],
+  ['eat right', new SpriteMask(105, 1752, 290, 199)],
+  ['eat left', new SpriteMask(629, 1752, 290, 199)],
 ])
 
 const TONGUE_MASKS = new Map([
@@ -54,7 +60,7 @@ export class Frog {
     this.physics.mass = cfg.frog_mass
     this.physics.g = cfg.gravity
 
-    this.body = new Sprite(frogSheet, BODY_MASKS, 'rest right', 0, 0, this.scale)
+    this.body = new Sprite(frogSheet, BODY_MASKS, 'rest right', 0, 0, this.scale * BODY_K)
     this.tongue = new Sprite(tongueSheet, TONGUE_MASKS, 'right 0', 0, 0, this.scale)
     this.crosshairs = new Sprite(crosshairsSheet, CROSSHAIR_MASKS, 'on', 0, 0, this.scale)
     this.mouth = { x: 0, y: 0 } // where the tongue leaves the body (world coords)
@@ -421,7 +427,7 @@ export class Frog {
 
     // Body sprite: bottom-center aligned to the hitbox, whatever the pose.
     const m = this.body.mask()
-    const s = this.scale
+    const s = this.scale * BODY_K
     this.body.p_x = this.x + this.w / 2 - (m.s_width * s * sx) / 2
     this.body.p_y = this.y + this.h - m.s_height * s * sy + lift
     this._placeTongue()
@@ -430,9 +436,10 @@ export class Frog {
   // Position the tongue and crosshairs relative to the hitbox and aim angle.
   _placeTongue() {
     const s = this.scale
+    const bs = this.scale * BODY_K
     const eat = BODY_MASKS.get('eat right')
-    const eatLeft = this.x + this.w / 2 - (eat.s_width * s) / 2
-    const eatTop = this.y + this.h - eat.s_height * s
+    const eatLeft = this.x + this.w / 2 - (eat.s_width * bs) / 2
+    const eatTop = this.y + this.h - eat.s_height * bs
     const cross_w = CROSSHAIR_MASKS.get('on').s_width * s
     const len_tongue = this.tongue.mask().s_width * s
     const R = TONGUE_MASKS.get('right 5').s_width * s
@@ -440,17 +447,17 @@ export class Frog {
     const c = Math.cos(theta)
     const sn = Math.sin(theta)
 
-    this.tongue.p_y = eatTop + eat.s_height * 0.4 * s
+    this.tongue.p_y = eatTop + eat.s_height * MOUTH.fy * bs
     this.mouth.y = this.tongue.p_y
 
     if (this.is_right) {
-      this.tongue.p_x = eatLeft + eat.s_width * 0.6 * s
+      this.tongue.p_x = eatLeft + eat.s_width * MOUTH.fx * bs
       this.mouth.x = this.tongue.p_x
       this.crosshairs.p_x = this.tongue.p_x + R * c - cross_w / 2
       this.crosshairs.p_y = this.tongue.p_y + R * sn
       this.tongue.rotation = theta
     } else {
-      this.tongue.p_x = eatLeft + eat.s_width * 0.4 * s
+      this.tongue.p_x = eatLeft + eat.s_width * (1 - MOUTH.fx) * bs
       this.mouth.x = this.tongue.p_x
       this.crosshairs.p_x = this.tongue.p_x - R * c - cross_w / 2
       this.crosshairs.p_y = this.tongue.p_y + R * sn

@@ -1,5 +1,7 @@
 // Placeholder world art drawn with canvas primitives (real art comes later).
 
+const badge = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: badgeSrc })
+
 const DEFAULT_THEME = {
   sky: ['#16302a', '#2c5a43', '#3b6b4a'], hills: '#1b3d30', decor: '#244d37', decor_kind: 'reeds',
   mist: '205,232,218', dirt: '#3a2a1a', grass: '#4a8a3c', grass2: '#5fa24a',
@@ -372,6 +374,7 @@ export function drawDebug(ctx, game) {
   ctx.restore()
 }
 
+import badgeSrc from '../assets/ui/badge.png'
 import { TITLE_LEVELS_BTN, SELECT_BACK_BTN, SELECT_CARDS } from './ui.js'
 
 // Title / game-over / level-complete screens drawn over the idling world
@@ -413,10 +416,11 @@ export function drawScreen(ctx, game) {
 
   switch (game.state) {
     case 'title':
-      text('HUNGRY', 140, 78, '#8fe37a')
-      text('HOPPER', 215, 78, '#8fe37a')
-      if (campaign) text(lvName, 262, 22, '#d8ffd0')
-      text(hi, campaign ? 292 : 270, 22, '#ffe97a')
+      if (badge?.complete && badge.naturalWidth) ctx.drawImage(badge, 480 - 52, 50, 104, 104)
+      text('HUNGRY', 202, 52, '#8fe37a')
+      text('HOPPER', 250, 52, '#8fe37a')
+      if (campaign) text(lvName, 280, 22, '#d8ffd0')
+      text(hi, campaign ? 306 : 290, 22, '#ffe97a')
       if (blink) text(prompt + ' to start', campaign ? 345 : 330, 24)
       if (campaign) button(TITLE_LEVELS_BTN, 'LEVELS')
       text(`v${typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''}`, H - 16, 14, '#9fb5a6')
