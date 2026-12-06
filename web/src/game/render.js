@@ -309,7 +309,7 @@ export function drawHud(ctx, game) {
     ctx.strokeText('◉ SHIELD', cfg.view_w - 72, 54)
     ctx.fillText('◉ SHIELD', cfg.view_w - 72, 54)
   }
-  // Power-up timers and the combo
+  // Active power-up and the combo
   let hy = game.frog.shield ? 76 : 54
   const line = (txt, color) => {
     ctx.font = 'bold 15px system-ui, sans-serif'
@@ -318,9 +318,9 @@ export function drawHud(ctx, game) {
     ctx.fillText(txt, cfg.view_w - 72, hy)
     hy += 22
   }
-  if (game.frog.glide_ms > 0) line(`GLIDE ${(game.frog.glide_ms / 1000).toFixed(0)}s`, '#8fe8ff')
-  if (game.frog.light_ms > 0) line(`GLOW ${(game.frog.light_ms / 1000).toFixed(0)}s`, '#9dffcf')
-  if (game.frog.fire_ms > 0) line(`FIRE ${(game.frog.fire_ms / 1000).toFixed(0)}s`, '#ffa04a')
+  if (game.frog.power === 'glide') line('GLIDE', '#8fe8ff')
+  if (game.frog.power === 'light') line('GLOW', '#9dffcf')
+  if (game.frog.power === 'fire') line('FIRE', '#ffa04a')
   if (game.combo >= 2 && game.combo_ms > 0) line(`COMBO x${Math.min(cfg.combo_max, game.combo)}`, '#ffe97a')
   // Boss health: one eye per hit point, shown once the fight has begun
   const boss = game.boss
@@ -518,10 +518,9 @@ export function lightSources(game) {
   const { cfg, frog } = game
   const out = []
   if (!frog.dead) {
-    let r = cfg.base_light
-    if (frog.light_ms > 0) r = cfg.base_light + (cfg.light_radius - cfg.base_light) * Math.min(1, frog.light_ms / 2000)
+    const r = frog.power === 'light' ? cfg.light_radius : cfg.base_light
     out.push({ x: frog.x + frog.w / 2, y: frog.y + frog.h / 2, r })
-    if (frog.fire_ms > 0) {
+    if (frog.power === 'fire') {
       const tip = frog.tongueSegment()
       if (tip) out.push({ x: tip.x2, y: tip.y2, r: 85 })
     }

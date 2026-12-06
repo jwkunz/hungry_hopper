@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { CONFIG } from '../src/game/config.js'
 import { Game, GameState } from '../src/game/engine.js'
 import { createLevel1 } from '../src/game/level.js'
-import { Dragonfly, Pepper, Anchor } from '../src/game/items.js'
+import { Dragonfly, Pepper, GlowBug, Anchor } from '../src/game/items.js'
+import { Firefly } from '../src/game/entities.js'
 import { Beetle } from '../src/game/bestiary.js'
 import { spawnBriar } from '../src/game/entities.js'
 
@@ -19,12 +20,12 @@ test('level has dragonflies, peppers and grapple anchors', () => {
   assert.ok(g.entities.filter((e) => e.grapple).length >= 1)
 })
 
-test('dragonfly: glide slows the fall only while JUMP is held, and wears off', () => {
+test('dragonfly: glide slows the fall only while JUMP is held, and persists over time', () => {
   const g = mk()
   const f = g.frog
   g.entities = [new Dragonfly(f.x + f.w / 2, f.y + f.h / 2)]
   run(g, 100)
-  assert.ok(f.glide_ms > 8000, 'power-up collected')
+  assert.equal(f.power, 'glide', 'power-up collected')
   const drop = (held) => {
     f.physics.p_y = g.level.ground_y - 340; f.physics.v_y = 0; f.physics.p_x = 300
     let vmax = 0
@@ -33,8 +34,39 @@ test('dragonfly: glide slows the fall only while JUMP is held, and wears off', (
   }
   assert.ok(drop(true) <= CONFIG.glide_fall + 1, 'capped fall speed')
   assert.ok(drop(false) > 300, 'normal fall when not holding')
-  f.glide_ms = 10; run(g, 100)
-  assert.equal(f.glide_ms, 0)
+  // stays active even after a long time
+  run(g, 20000)
+  assert.equal(f.power, 'glide', 'power-up does not expire on a timer')
+  assert.ok(drop(true) <= CONFIG.glide_fall + 1, 'still glides after 20s')
+})
+
+test('power-ups persist until hurt or replaced by another power-up', () => {
+  const g = mk()
+  const f = g.frog
+  const collect = (item) => { g.entities = [item]; run(g, 100) }
+  collect(new Dragonfly(f.x + f.w / 2, f.y + f.h / 2))
+  assert.equal(f.power, 'glide')
+  // picking up a shield does not replace the active power-up
+  collect(new Firefly(f.x + f.w / 2, f.y + f.h / 2))
+  assert.equal(f.shield, true)
+  assert.equal(f.power, 'glide', 'shield keeps active power-up')
+  // picking up another power-up replaces the current one
+  collect(new Pepper(f.x + f.w / 2, f.y + f.h / 2))
+  assert.equal(f.power, 'fire', 'pepper replaces glide')
+  collect(new GlowBug(f.x + f.w / 2, f.y + f.h / 2))
+  assert.equal(f.power, 'light', 'glow bug replaces fire')
+  // getting hurt (even with a shield) clears the active power-up
+  g._hurt()
+  assert.equal(f.shield, false)
+  assert.equal(f.power, null, 'hurt clears power-up')
+  assert.equal(g.state, GameState.PLAY)
+  // dying without a shield also clears the power-up
+  f.invuln_ms = 0
+  collect(new Pepper(f.x + f.w / 2, f.y + f.h / 2))
+  assert.equal(f.power, 'fire')
+  g._hurt()
+  assert.equal(g.state, GameState.DYING)
+  assert.equal(f.power, null, 'death clears power-up')
 })
 
 test('pepper: fire tongue burns an armoured beetle that deflects a normal tongue', () => {
@@ -43,7 +75,7 @@ test('pepper: fire tongue burns an armoured beetle that deflects a normal tongue
     const f = g.frog
     f.physics.p_x = 300
     run(g, 100)
-    if (fire) f.fire_ms = 5000
+    if (fire) f.power = 'fire'
     const b = new Beetle(f.mouth.x + 110, g.level.ground_y, 0)
     b.speed = 0
     g.entities = [b]
@@ -65,7 +97,7 @@ test('pepper: fire tongue torches neighbouring briar sections', () => {
   run(g, 100)
   const cells = spawnBriar({ x: f.mouth.x + 100, w: 36 * 3, h: 120 }, g.level.ground_y) // 3x2 block
   g.entities = cells
-  f.fire_ms = 5000
+  f.power = 'fire'
   f.is_right = true; f.tongue_angle_deg = 0
   for (let i = 0; i < 40; i++) g.update(16, { ...none, eat: i < 4 })
   const gone = cells.filter((c) => !c.alive || c.gone).length

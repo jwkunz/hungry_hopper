@@ -80,9 +80,7 @@ export class Frog {
     p.g = this.cfg.gravity
     this.dead = false
     this.shield = false
-    this.glide_ms = 0 // dragonfly power: hold JUMP in the air to glide
-    this.fire_ms = 0 // pepper power: the tongue burns
-    this.light_ms = 0 // glow bug power: you light up dark areas
+    this.power = null // active power-up: 'glide' | 'fire' | 'light' | null
     this.gliding = false
     this.grapple = null // { x, y, phase: 'reel' | 'hang', ms }
     this.invuln_ms = 0
@@ -159,6 +157,8 @@ export class Frog {
   die() {
     if (this.dead) return
     this.dead = true
+    this.power = null
+    this.gliding = false
     this.tongue_step = -1
     const p = this.physics
     p.v_x = 0
@@ -185,9 +185,6 @@ export class Frog {
     this.invuln_ms = Math.max(0, this.invuln_ms - dt_ms)
     this.jump_buffer_ms = Math.max(0, this.jump_buffer_ms - dt_ms)
     this.coyote_ms = this.grounded ? cfg.coyote_ms : Math.max(0, this.coyote_ms - dt_ms)
-    this.glide_ms = Math.max(0, this.glide_ms - dt_ms)
-    this.fire_ms = Math.max(0, this.fire_ms - dt_ms)
-    this.light_ms = Math.max(0, this.light_ms - dt_ms)
     if (this.grapple) {
       this._updateGrapple(dt_ms, input, level)
       return
@@ -265,7 +262,7 @@ export class Frog {
 
     // --- Dragonfly glide: hold JUMP while falling ---
     this.gliding = false
-    if (this.glide_ms > 0 && !this.grounded && !this.in_water && input.jump && p.v_y > cfg.glide_fall) {
+    if (this.power === 'glide' && !this.grounded && !this.in_water && input.jump && p.v_y > cfg.glide_fall) {
       p.v_y = cfg.glide_fall
       this.gliding = true
       if (dirInput !== 0) p.force_x = dirInput * speed * cfg.glide_speed_mul * p.drag
@@ -469,9 +466,9 @@ export class Frog {
 
   draw(ctx) {
     const blink = this.invuln_ms > 0 && Math.floor(this.invuln_ms / 80) % 2 === 0
-    if (this.glide_ms > 0 && !this.grounded && !this.dead) this._drawWings(ctx)
+    if (this.power === 'glide' && !this.grounded && !this.dead) this._drawWings(ctx)
     if (this.grapple) this._drawRope(ctx)
-    if (this.fire_ms > 0 && !this.dead) this._drawFire(ctx)
+    if (this.power === 'fire' && !this.dead) this._drawFire(ctx)
     if (!blink) {
       // Frame 0 is just the tucked-in root of the tongue; drawing it leaves a
       // stray pink blob floating off the body in the jump poses.

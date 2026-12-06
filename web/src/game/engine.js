@@ -394,7 +394,7 @@ export class Game {
         if (d < bestD) { best = e; bestD = d }
       }
       if (best) {
-        const fire = frog.fire_ms > 0
+        const fire = frog.power === 'fire'
         if (best.grapple) {
           frog.startGrapple(best) // reel the frog in (the tongue becomes the rope)
         } else {
@@ -593,15 +593,15 @@ export class Game {
       this.score += 1000
       this._popup(e.cx, e.cy, `★ SECRET! ${this.secrets_run.size}/${this.level.secrets.length}`)
     } else if (e.power === 'glide') {
-      this.frog.glide_ms = this.cfg.glide_ms
+      this.frog.power = 'glide'
       this._emit('powerup')
       this._addScore(this.cfg.points_pickup, e.cx, e.cy, 'GLIDE! (hold JUMP)')
     } else if (e.power === 'light') {
-      this.frog.light_ms = this.cfg.light_ms
+      this.frog.power = 'light'
       this._emit('powerup')
       this._addScore(this.cfg.points_pickup, e.cx, e.cy, 'GLOW!')
     } else if (e.power === 'fire') {
-      this.frog.fire_ms = this.cfg.fire_ms
+      this.frog.power = 'fire'
       this._emit('powerup')
       this._addScore(this.cfg.points_pickup, e.cx, e.cy, 'FIRE TONGUE!')
     } else {
@@ -616,6 +616,7 @@ export class Game {
     this.combo = 0
     this.combo_ms = 0
     const f = this.frog
+    f.power = null
     if (f.shield) {
       f.shield = false
       f.invuln_ms = this.cfg.invuln_ms

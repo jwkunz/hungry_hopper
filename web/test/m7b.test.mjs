@@ -76,13 +76,16 @@ test('dark areas: darkness ramps in and out, and lights cut holes in it', () => 
   assert.equal(L.darknessAt(4000), 1)
   const edge = L.darknessAt(L.dark[0].x0 - 90)
   assert.ok(edge > 0 && edge < 1, 'soft edge')
+  g.entities = []
   g.frog.physics.p_x = 3000
   const base = lightSources(g)[0].r
   assert.equal(base, CONFIG.base_light)
-  g.frog.light_ms = 10000
-  assert.ok(lightSources(g)[0].r === CONFIG.light_radius)
-  g.frog.light_ms = 500
-  assert.ok(lightSources(g)[0].r < CONFIG.light_radius && lightSources(g)[0].r > base, 'fades out near the end')
+  g.frog.power = 'light'
+  assert.equal(lightSources(g)[0].r, CONFIG.light_radius)
+  run(g, 20000)
+  assert.equal(lightSources(g)[0].r, CONFIG.light_radius, 'glow stays at full radius over time')
+  g.frog.power = null
+  assert.equal(lightSources(g)[0].r, base)
 })
 
 test('glow bug: collect it to light up the dark; fireflies and bugs are light sources', () => {
@@ -91,7 +94,7 @@ test('glow bug: collect it to light up the dark; fireflies and bugs are light so
   g.entities = [new GlowBug(f.x + f.w / 2, f.y + f.h / 2)]
   assert.ok(g.entities[0].light > 100)
   run(g, 100)
-  assert.ok(f.light_ms > CONFIG.light_ms - 400)
+  assert.equal(f.power, 'light')
   const g2 = new Game(CONFIG, createLevel1(), {})
   assert.ok(g2.entities.some((e) => e instanceof GlowBug))
   assert.ok(lightSources(g2).length > 3, 'fireflies/bugs/etc. glow')

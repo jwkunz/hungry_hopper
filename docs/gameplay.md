@@ -38,12 +38,12 @@ Creature art is drawn in code (`web/src/game/bestiary.js`); placements are in `l
 ## Tongue tricks and power-ups (M7)
 
 - **Grapple:** glowing knobs on vines (over both pits) are grapple anchors. Aim and shoot your tongue at one: it reels you in and you hang there. Press **JUMP** to fling yourself off (hold ◀/▶ to pick the direction), or ▼ to let go. You drop on your own after about 2.4 s.
-- **Dragonfly (glide):** eat or touch it, then **hold JUMP while falling** to glide down slowly and steer a little faster. About 9 s.
-- **Pepper (fire tongue):** eat or touch it for about 9 s of a burning tongue. It burns through beetle shells and the crane, and torches the briar sections around the one you hit.
+- **Dragonfly (glide):** eat or touch it, then **hold JUMP while falling** to glide down slowly and steer a little faster.
+- **Pepper (fire tongue):** eat or touch it for a burning tongue. It burns through beetle shells and the crane, and torches the briar sections around the one you hit.
 - **Combo:** kills (tongue, stomp or fire) within about 3 s of the last one chain: x2, x3 ... up to x5 points. Getting hurt breaks the chain.
 - **Bridge log (puzzle):** the wide pit before the second checkpoint is too far to jump. A light log is wedged on the far bank with its near end drooping into the pit. Stand at the edge, aim down at the end of the log (it has a pulsing ring) and shoot: the log slides across and settles as a bridge. Dying before the next checkpoint resets the puzzle.
-- **Dark areas and the glow bug:** the stretch after the third checkpoint is dark; you only see a small circle around you plus anything glowing (fireflies, pickups). Eat or touch a **glow bug** to light up a big radius for about 15 s (it fades out at the end). A fire tongue also lights its tip.
-- Power-up timers and the combo show on the right of the HUD.
+- **Dark areas and the glow bug:** the stretch after the third checkpoint is dark; you only see a small circle around you plus anything glowing (fireflies, pickups). Eat or touch a **glow bug** to light up a big radius around you. A fire tongue also lights its tip.
+- Power-ups (glide, fire tongue, glow) persist until you are hurt or pick up a different power-up. Your active power-up and combo show on the right of the HUD.
 
 
 ## The Fly Boss

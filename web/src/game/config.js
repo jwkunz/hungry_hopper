@@ -75,15 +75,12 @@ export const CONFIG = {
   spawn_clear_ahead: 380,
   spawn_invuln_ms: 1500,
   // M7: power-ups, grapple, combo
-  glide_ms: 9000,
   glide_fall: 110, // max fall speed while gliding (px/s)
   glide_speed_mul: 1.15,
-  fire_ms: 9000,
   grapple_speed: 660,
   grapple_hang_ms: 2400,
   grapple_launch_x: 420,
   grapple_launch_y: 640,
-  light_ms: 15000, // glow bug
   light_radius: 300,
   base_light: 105, // how far you can see in the dark without help
   dark_alpha: 0.95,

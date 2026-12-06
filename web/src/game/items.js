@@ -22,7 +22,7 @@ class Pickup extends Entity {
 }
 
 // ---------------------------------------------------------------- DRAGONFLY
-// Eat or touch it: for a while, hold JUMP in the air to glide down slowly.
+// Eat or touch it: hold JUMP in the air to glide down slowly until hurt or replaced.
 export class Dragonfly extends Pickup {
   constructor(x, y) { super(x, y, 44, 22, 'glide'); this.light = 60 }
   _float() {
@@ -66,8 +66,8 @@ export class Dragonfly extends Pickup {
 }
 
 // ---------------------------------------------------------------- PEPPER
-// Eat or touch it: your tongue turns into fire for a while. It burns armour
-// (beetle, crane) and torches whole patches of briar.
+// Eat or touch it: your tongue turns into fire until hurt or replaced. It burns
+// armour (beetle, crane) and torches whole patches of briar.
 export class Pepper extends Pickup {
   constructor(x, y) { super(x, y, 26, 34, 'fire'); this.light = 60 }
   _float() { this.cy = this.base_y + Math.sin(this.t / 350) * 3 }
@@ -140,7 +140,7 @@ export class Anchor extends Entity {
 }
 
 // ---------------------------------------------------------------- GLOW BUG
-// Eat or touch it: you glow for a while, lighting up dark areas around you.
+// Eat or touch it: you glow, lighting up dark areas around you until hurt or replaced.
 export class GlowBug extends Pickup {
   constructor(x, y) { super(x, y, 30, 24, 'light'); this.light = 150 }
   _float() {
