@@ -4,7 +4,7 @@ import { register } from 'node:module'
 
 register('data:text/javascript,' + encodeURIComponent(`
 export async function resolve(specifier, context, next) {
-  if (/\\.(png|mp3|wav)$/.test(specifier)) {
+  if (/\\.(png|gif|mp3|wav)$/.test(specifier)) {
     return { url: 'data:text/javascript,export default ""', shortCircuit: true }
   }
   return next(specifier, context)

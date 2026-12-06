@@ -1,7 +1,5 @@
 // Placeholder world art drawn with canvas primitives (real art comes later).
 
-const badge = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: badgeSrc })
-
 const DEFAULT_THEME = {
   sky: ['#16302a', '#2c5a43', '#3b6b4a'], hills: '#1b3d30', decor: '#244d37', decor_kind: 'reeds',
   mist: '205,232,218', dirt: '#3a2a1a', grass: '#4a8a3c', grass2: '#5fa24a',
@@ -374,7 +372,6 @@ export function drawDebug(ctx, game) {
   ctx.restore()
 }
 
-import badgeSrc from '../assets/ui/badge.png'
 import { TITLE_LEVELS_BTN, SELECT_BACK_BTN, SELECT_CARDS } from './ui.js'
 
 // Title / game-over / level-complete screens drawn over the idling world
@@ -384,18 +381,20 @@ export function drawScreen(ctx, game) {
   const H = cfg.view_h
   const cx = W / 2
   const blink = Math.floor(game.state_ms / 500) % 2 === 0
-  const text = (str, y, size, color = '#fff') => {
+  const text = (str, y, size, color = '#fff', x = cx) => {
     ctx.font = `bold ${size}px system-ui, sans-serif`
     ctx.lineWidth = Math.max(3, size / 7)
     ctx.strokeStyle = 'rgba(0,0,0,.7)'
     ctx.fillStyle = color
-    ctx.strokeText(str, cx, y)
-    ctx.fillText(str, cx, y)
+    ctx.strokeText(str, x, y)
+    ctx.fillText(str, x, y)
   }
   ctx.save()
   ctx.textAlign = 'center'
-  ctx.fillStyle = 'rgba(5,15,10,0.55)'
-  ctx.fillRect(0, 0, W, H)
+  if (game.state !== 'title') {
+    ctx.fillStyle = 'rgba(5,15,10,0.55)'
+    ctx.fillRect(0, 0, W, H)
+  }
   const hi = `HIGH SCORE ${String(game.high_score).padStart(6, '0')}`
   const prompt = 'TAP  or press JUMP / TONGUE'
 
@@ -416,14 +415,12 @@ export function drawScreen(ctx, game) {
 
   switch (game.state) {
     case 'title':
-      if (badge?.complete && badge.naturalWidth) ctx.drawImage(badge, 480 - 52, 50, 104, 104)
-      text('HUNGRY', 202, 52, '#8fe37a')
-      text('HOPPER', 250, 52, '#8fe37a')
-      if (campaign) text(lvName, 280, 22, '#d8ffd0')
-      text(hi, campaign ? 306 : 290, 22, '#ffe97a')
-      if (blink) text(prompt + ' to start', campaign ? 345 : 330, 24)
+      ctx.textAlign = 'left'
+      text(hi, 30, 18, '#ffe97a', 18)
+      if (campaign) text(lvName, 54, 16, '#d8ffd0', 18)
+      ctx.textAlign = 'center'
       if (campaign) button(TITLE_LEVELS_BTN, 'LEVELS')
-      text(`v${typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''}`, H - 16, 14, '#9fb5a6')
+      text(`v${typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : ''}`, H - 10, 13, '#b8d4c0')
       break
     case 'select': {
       text('SELECT LEVEL', 86, 48, '#8fe37a')

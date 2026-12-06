@@ -676,6 +676,11 @@ export class Game {
 
   draw(ctx) {
     const { cfg, level } = this
+    if (this.state === GameState.TITLE) {
+      ctx.clearRect(0, 0, cfg.view_w, cfg.view_h)
+      drawScreen(ctx, this)
+      return
+    }
     const cam = Math.round(this.camera_x)
     ctx.fillStyle = cfg.background
     ctx.fillRect(0, 0, cfg.view_w, cfg.view_h)

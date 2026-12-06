@@ -9,6 +9,7 @@ import { MenuButton, MenuPanel } from './Menu.jsx'
 import { settings } from '../game/settings.js'
 import { LEVELS } from '../game/levels/index.js'
 import { quality } from '../game/render.js'
+import welcomeSplash from '../assets/ui/welcome_screen.gif'
 
 const playingNow = (g) => !!g && (g.state === 'play' || g.state === 'dying')
 
@@ -24,6 +25,7 @@ export default function GameCanvas() {
   const [menu, setMenu] = useState(false) // pause / settings open
   const [inRun, setInRun] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [onTitle, setOnTitle] = useState(true)
   const [touch, setTouch] = useState(settings.get('touch'))
   const [lowfx, setLowfx] = useState(settings.get('lowfx'))
   const [box, setBox] = useState({ w: CONFIG.view_w, h: CONFIG.view_h })
@@ -52,10 +54,6 @@ export default function GameCanvas() {
 
   useEffect(() => settings.subscribe((v) => { setTouch(v.touch); setLowfx(v.lowfx) }), [])
   useEffect(() => { quality.low = lowfx }, [lowfx])
-  useEffect(() => {
-    const id = setInterval(() => setPlaying(playingNow(gameRef.current)), 200)
-    return () => clearInterval(id)
-  }, [])
 
   const openMenu = () => {
     const g = gameRef.current
@@ -112,6 +110,7 @@ export default function GameCanvas() {
     let last = null
     let slow = 16
     let slowFrames = 0
+    let lastState = game.state
     const loop = (t) => {
       const dt = last === null ? 0 : t - last
       last = t
@@ -121,6 +120,11 @@ export default function GameCanvas() {
         if (slow > 30 && ++slowFrames > 150) settings.set('lowfx', true)
       }
       game.update(dt, input)
+      if (game.state !== lastState) {
+        lastState = game.state
+        setOnTitle(lastState === 'title')
+        setPlaying(playingNow(game))
+      }
       const k = canvas.width / CONFIG.view_w
       ctx.setTransform(k, 0, 0, k, 0, 0)
       game.draw(ctx)
@@ -140,7 +144,8 @@ export default function GameCanvas() {
 
   return (
     <div className="stage" ref={stageRef}>
-      <div className="viewport" style={{ width: box.w, height: box.h }}>
+      <div className={`viewport${onTitle ? ' on-title' : ''}`} style={{ width: box.w, height: box.h }}>
+        {onTitle && <img className="title-splash" src={welcomeSplash} alt="Hungry Hopper" draggable={false} />}
         <canvas
           ref={canvasRef}
           style={{ width: box.w, height: box.h }}
@@ -151,7 +156,7 @@ export default function GameCanvas() {
         />
         <SoundToggle />
         <MenuButton playing={playing} onOpen={openMenu} />
-        {touch && <TouchControls input={input} />}
+        {touch && !onTitle && <TouchControls input={input} />}
         {menu && (
           <MenuPanel
             inRun={inRun}
